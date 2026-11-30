@@ -1,0 +1,10 @@
+/* Adaptación de las páginas públicas actuales a las cuentas del hotel. */
+.public-index-1 { --hero-img: url('/img/fachada.jpeg'); }
+.public-index-2 { --hero-img: url('/img/fachada.jpeg'); }
+.public-nosotros-1 { --hero-img: url('/img/fachada.jpeg'); }
+.public-habitaciones-1 { --hero-img: url('/img/fachada.jpeg'); }
+.public-habitacion-matrimonial-170-1 { --hero-img: url('/img/habitacion-matrimonial-170-1.jpeg'); }
+.public-habitacion-matrimonial-200-1 { --hero-img: url('/img/habitacion-matrimonial-200-1.jpeg'); }
+.public-habitacion-cuadruple-280-1 { --hero-img: url('/img/habitacion-cuadruple-280-1.jpeg'); }
+
+.navegacion-principal .nav-logout { background:transparent; border:1px solid currentColor; border-radius:6px; padding:8px 13px; color:inherit; font:inherit; cursor:pointer; }

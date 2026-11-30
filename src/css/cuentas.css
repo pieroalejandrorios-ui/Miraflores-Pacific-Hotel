@@ -1,0 +1,81 @@
+[hidden] { display:none!important; }
+.nav-logout { border:0; background:transparent; color:var(--muted); padding:8px; cursor:pointer; font:inherit; }
+.auth-layout { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.auth-intro h1 { font-size:clamp(2.8rem,4.5vw,4.2rem); }
+.auth-panel { background:white; box-shadow:0 16px 50px #172f3d08; }
+.auth-panel h2 { font-size:2.2rem; }
+.account-form { display:grid; gap:22px; }
+.account-form small { display:block; font-size:.78rem; color:var(--muted); margin-top:6px; }
+.account-form input,.account-form select,.account-form textarea { border-color:#ccd7d8; border-radius:6px; padding:12px 14px; }
+.account-form label { font-weight:600; color:var(--ink); }
+.account-form .button { width:fit-content; }
+.auth-panel .account-form .button { width:100%; }
+.account-form p { margin-bottom:0; }
+.auth-switch { font-size:.9rem; margin:24px 0 14px; }
+.auth-switch a { color:var(--blue); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.account-benefits { list-style:none; padding:0; display:grid; gap:16px; color:var(--muted); font-size:.94rem; }
+.account-benefits li { padding-left:25px; position:relative; }
+.account-benefits li:before { content:'✓'; position:absolute; left:0; color:var(--blue); }
+.form-message { padding:16px 20px; background:#e9f2ed; border:1px solid #bfd5c8; border-radius:8px; color:#22563b; font-size:.9rem; overflow-wrap:anywhere; }
+.form-message.is-error { background:#fff0ee; color:#8c2e25; border-color:#edc2bc; }
+.form-message:empty { display:none; }
+.notice .button { margin-right:18px; }
+.booking-grid { display:grid; grid-template-columns:1.5fr 1fr; gap:32px; align-items:start; margin-top:40px; }
+.booking-grid h2 { font-size:2rem; }
+.booking-summary { background:var(--soft); position:sticky; top:120px; }
+.field-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.room-picker { border:0; padding:0; margin:6px 0; min-width:0; }
+.room-picker legend { padding:0; margin-bottom:16px; }
+.room-choice { display:grid; grid-template-columns:84px 1fr 70px; align-items:center; gap:16px; border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:12px; }
+.room-choice img { width:84px; height:76px; object-fit:cover; border-radius:6px; }
+.room-choice label { margin:0; font-weight:600; }
+.room-choice small { font-size:.75rem; }
+.account-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; }
+.account-heading h1 { font-size:clamp(2.5rem,5vw,4rem); overflow-wrap:anywhere; }
+.account-summary { display:grid; grid-template-columns:1fr 1fr; margin-top:30px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.account-summary>div { padding:30px; background:var(--soft); }
+.account-summary>div+div { background:white; border-left:1px solid var(--line); }
+.account-summary strong { font-family:var(--serif); font-size:3rem; line-height:1.2; font-weight:400; }
+.account-summary h2 { font-size:1.8rem; }
+.account-summary p:last-child { margin-bottom:0; font-size:.85rem; color:var(--muted); }
+.account-section { margin-top:55px; }
+.account-section h2 { font-size:2.2rem; }
+.reservation-card { border:1px solid var(--line); border-radius:10px; padding:28px; margin-bottom:18px; background:white; }
+.reservation-card h3 { font-family:var(--sans); font-size:.85rem; overflow-wrap:anywhere; margin:0; }
+.reservation-card p { overflow-wrap:anywhere; }
+.record-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:18px; }
+.status-badge { display:inline-flex; align-items:center; padding:5px 10px; font-size:.73rem; font-weight:600; border-radius:20px; white-space:nowrap; background:#edf1f3; color:#51636f; }
+.status-pendiente,.status-recibido { color:#80551c; background:#fff1d7; }
+.status-confirmada,.status-atendido { color:#276442; background:#e4f3e9; }
+.status-cancelada { color:#9a423a; background:#fbe7e4; }
+.status-en_revision { color:#2b5b89; background:#e5effc; }
+.empty-state { padding:35px 24px; text-align:center; color:var(--muted); background:#f7f8f6; border-radius:8px; font-size:.9rem; }
+.button-small { padding:10px 15px; font-size:.8rem; }
+.table-secondary { display:block; font-size:.76rem; color:var(--muted); margin-top:5px; font-weight:400; }
+.record-code { font-size:.72rem; overflow-wrap:anywhere; }
+@media(max-width:1200px) {
+  .header-inner { flex-wrap:wrap; justify-content:center; padding-block:10px; gap:4px; }
+  .site-header nav { flex-wrap:wrap; justify-content:center; gap:8px 20px; }
+  html { scroll-padding-top:170px; }
+}
+@media(max-width:850px) {
+  .auth-layout,.booking-grid { grid-template-columns:1fr; gap:36px; }
+  .auth-intro { max-width:640px; }
+  .booking-summary { position:static; }
+  .account-heading { align-items:start; flex-direction:column; }
+  .account-summary { grid-template-columns:1fr; }
+  .account-summary>div+div { border-left:0; border-top:1px solid var(--line); }
+}
+@media(max-width:540px) {
+  .field-grid { grid-template-columns:1fr; gap:18px; }
+  .room-choice { grid-template-columns:56px 1fr 62px; padding:10px; gap:10px; }
+  .room-choice img { width:56px; height:64px; }
+  .room-choice label { font-size:.8rem; }
+  .room-choice small { display:none; }
+  .account-form .room-choice select { padding:10px; }
+  .record-heading { align-items:start; flex-direction:column; }
+  .reservation-card { padding:20px; }
+  .auth-layout { gap:30px; }
+  .auth-intro h1 { font-size:2.7rem; }
+  .site-header nav { gap:3px 12px; }
+}
