@@ -4,13 +4,13 @@ const path = require('node:path');
 const { openStore } = require('./database.cjs');
 const { createService, HttpError, fail, ROOMS, today } = require('./service.cjs');
 const { token, digest, safeEqual } = require('./security.cjs');
+const {allowedOrigins,requestOrigin,clientAddress}=require('./origin.cjs');
 
 function createHotelServer(options = {}) {
   const root = path.resolve(__dirname,'..');
   const production = options.production ?? process.env.NODE_ENV === 'production';
   const appOrigin = options.origin || process.env.APP_ORIGIN;
-  if (production && (!appOrigin || !appOrigin.startsWith('https://'))) throw new Error('APP_ORIGIN debe ser una dirección HTTPS en producción.');
-  if (appOrigin && new URL(appOrigin).origin !== appOrigin) throw new Error('APP_ORIGIN debe ser un origen sin ruta ni barra final.');
+  const origins=allowedOrigins(appOrigin,production);
   const {db,key} = openStore({...options,production});
   const service = createService(db,key);
   const cookieName = production ? '__Host-hotel_sid' : 'hotel_sid';
@@ -32,7 +32,7 @@ function createHotelServer(options = {}) {
     return {id:digest(raw),user_id:userId,csrf,expires_at:expires};
   }
   async function rateLimit(req,category,limit=20) {
-    const bucket=digest(category+':'+req.socket.remoteAddress);
+    const bucket=digest(category+':'+clientAddress(req));
     const time=Date.now();
     await db.prepare('DELETE FROM rate_limits WHERE expires_at<=?').run(time);
     const row=await db.prepare('SELECT * FROM rate_limits WHERE bucket=?').get(bucket);
@@ -46,7 +46,7 @@ function createHotelServer(options = {}) {
     try {const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value;}
     catch { fail('Datos de solicitud inválidos.'); }
   }
-  const server=http.createServer(async(req,res)=>{
+  const handler=async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('X-Frame-Options','DENY');
     res.setHeader('Referrer-Policy','same-origin');
@@ -54,11 +54,11 @@ function createHotelServer(options = {}) {
     res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     if(production)res.setHeader('Strict-Transport-Security','max-age=31536000');
     try {
-      if(!appOrigin && !new RegExp('^(127\\.0\\.0\\.1|localhost):'+req.socket.localPort+'$').test(req.headers.host||''))fail('Host no permitido.',403);
-      const origin=appOrigin || 'http://'+req.headers.host;
-      if(appOrigin && req.headers.host!==new URL(appOrigin).host)fail('Host no permitido.',403);
+      const origin=requestOrigin(req,origins);
+      if(!origin)fail('Host no permitido.',403);
       const url=new URL(req.url,origin), route=decodeURIComponent(url.pathname);
-      let current=await session(req);
+      const protectedPages=['/pages/admin.html','/pages/mi-cuenta.html','/pages/reservar.html'];
+      let current=route.startsWith('/api/')||protectedPages.includes(route)?await session(req):null;
       const user=current?.user_id ? service.publicUser(await db.prepare('SELECT * FROM users WHERE id=?').get(current.user_id)) : null;
       function requireRole(role) {
         if(!user)fail('Inicia sesión para continuar.',401);
@@ -119,7 +119,7 @@ function createHotelServer(options = {}) {
       }
       if(!['GET','HEAD'].includes(req.method))fail('Método no permitido.',405);
       if(redirects[route]){res.writeHead(302,{Location:redirects[route]});return res.end();}
-      if(['/pages/admin.html','/pages/mi-cuenta.html','/pages/reservar.html'].includes(route)){
+      if(protectedPages.includes(route)){
         if(!user){res.writeHead(302,{Location:'/pages/login.html?next='+encodeURIComponent(route),'Cache-Control':'no-store'});return res.end();}
         if(user.role!==(route==='/pages/admin.html'?'admin':'usuario'))fail('No tienes acceso a esta sección.',403);
       }
@@ -137,9 +137,10 @@ function createHotelServer(options = {}) {
       if(status===500)console.error('Error del servidor:',error.code || error.name);
       json(res,status,{error:status===500?'No se pudo completar la operación. Inténtalo de nuevo.':status===404?'Recurso no encontrado.':error.message});
     }
-  });
+  };
+  const server=http.createServer(handler);
   server.requestTimeout=15000;
   server.headersTimeout=10000;
-  return {server,db,service,close:()=>new Promise((resolve,reject)=>server.close(async error=>{try{await db.close();error?reject(error):resolve();}catch(closeError){reject(closeError);}}))};
+  return {server,handler,db,service,close:()=>!server.listening?Promise.resolve(db.close()):new Promise((resolve,reject)=>server.close(async error=>{try{await db.close();error?reject(error):resolve();}catch(closeError){reject(closeError);}}))};
 }
 module.exports={createHotelServer};

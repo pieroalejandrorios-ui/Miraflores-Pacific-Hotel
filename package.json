@@ -3,14 +3,15 @@
   "version": "2.0.0",
   "private": true,
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "build": "node scripts/build.cjs",
     "start": "node server/index.cjs",
     "test": "node --test tests/*.test.cjs",
     "create-admin": "node server/create-admin.cjs",
-    "db:check": "node server/check-database.cjs"
+    "db:check": "node server/check-database.cjs",
+    "build:vercel": "node scripts/build-vercel.cjs"
   },
   "dependencies": {
     "pg": "8.23.1"

@@ -85,6 +85,8 @@ npm test
 
 ## Seguridad y alojamiento
 
+La versión preparada para Vercel y sus variables se describen en [VERCEL.md](VERCEL.md). Compila con `npm run build:vercel`; todas las rutas privadas pasan por la función Node.js.
+
 Los permisos se comprueban en el servidor tanto para las páginas privadas como para las API. Las contraseñas usan scrypt con sal individual; las sesiones utilizan tokens aleatorios en cookies HttpOnly/SameSite y protección CSRF. El registro no guarda el DNI completo: utiliza un HMAC con clave y los últimos cuatro dígitos. El contenido de los reclamos se cifra con AES-256-GCM; los documentos se devuelven enmascarados. Se limitan los intentos de acceso y los archivos internos no se sirven como contenido público.
 
 Para publicar las funciones necesitas un alojamiento que ejecute Node.js y HTTPS. Los datos y las sesiones persisten en Supabase. GitHub conserva el código; GitHub Pages por sí solo no ejecuta este servidor.

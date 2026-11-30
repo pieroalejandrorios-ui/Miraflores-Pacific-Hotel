@@ -3,9 +3,10 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 function loadKey(directory, secret, production = false) {
-  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
   if (secret && !/^[a-f0-9]{64}$/i.test(secret)) throw new Error('HOTEL_DATA_KEY debe contener 64 caracteres hexadecimales.');
+  if(secret)return Buffer.from(secret,'hex');
   if (production && !secret) throw new Error('Configura HOTEL_DATA_KEY antes de iniciar en producción.');
+  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
   const keyFile = path.join(directory, 'private.key');
   if (!secret && !fs.existsSync(keyFile)) fs.writeFileSync(keyFile, crypto.randomBytes(32), { mode: 0o600, flag: 'wx' });
   const key = secret ? Buffer.from(secret, 'hex') : fs.readFileSync(keyFile);

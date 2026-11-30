@@ -7,7 +7,7 @@ function openPostgresDatabase(connectionString){
   const url=new URL(connectionString);
   for(const key of ['sslmode','sslcert','sslkey','sslrootcert'])if(url.searchParams.has(key))throw new Error('Configura TLS con HOTEL_DB_CA; no incluyas opciones SSL en DATABASE_URL.');
   const ca=fs.readFileSync(process.env.HOTEL_DB_CA || path.join(__dirname,'certs/supabase-ca.crt'),'utf8');
-  const pool=new Pool({connectionString,ssl:{ca,rejectUnauthorized:true,minVersion:'TLSv1.2'},max:5,idleTimeoutMillis:30000,connectionTimeoutMillis:10000,options:'-c search_path=hotel_private,pg_catalog -c statement_timeout=15000',application_name:'miraflores_hotel'});
+  const pool=new Pool({connectionString,ssl:{ca,rejectUnauthorized:true,minVersion:'TLSv1.2'},max:process.env.VERCEL==='1'?1:5,idleTimeoutMillis:10000,connectionTimeoutMillis:10000,options:'-c search_path=hotel_private,pg_catalog -c statement_timeout=15000',application_name:'miraflores_hotel'});
   const transaction=new AsyncLocalStorage();
   const query=(sql,args=[])=>{
     let index=0;
