@@ -1,3 +1,6 @@
+const fs=require('node:fs'),path=require('node:path');
+const envFile=path.resolve(__dirname,'../.env');
+if(fs.existsSync(envFile))process.loadEnvFile(envFile);
 const {createHotelServer}=require('./app.cjs');
 const app=createHotelServer();
 const port=Number(process.env.PORT || 4180);

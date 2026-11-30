@@ -38,11 +38,11 @@ function createService(db, key) {
     if (!['admin','usuario'].includes(role)) fail('Rol inválido.');
     const hash = await security.hashPassword(input.password);
     try {
-      const result = db.prepare('INSERT INTO users(username,email,dni_digest,dni_last4,password_hash,role,created_at) VALUES(?,?,?,?,?,?,?)')
-        .run(username, email, dniDigest(dni), dni.slice(-4), hash, role, now());
-      return publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(Number(result.lastInsertRowid)));
+      const result = await db.prepare('INSERT INTO users(username,email,dni_digest,dni_last4,password_hash,role,created_at) VALUES(?,?,?,?,?,?,?) RETURNING id')
+        .get(username, email, dniDigest(dni), dni.slice(-4), hash, role, now());
+      return publicUser(await db.prepare('SELECT * FROM users WHERE id=?').get(result.id));
     } catch (error) {
-      if (String(error.code).includes('CONSTRAINT') || /UNIQUE constraint/.test(error.message)) fail('No se pudo registrar esta cuenta. Revisa tus datos o inicia sesión.', 409);
+      if (error.code==='23505' || String(error.code).includes('CONSTRAINT') || /UNIQUE constraint/.test(error.message)) fail('No se pudo registrar esta cuenta. Revisa tus datos o inicia sesión.', 409);
       throw error;
     }
   }
@@ -51,15 +51,15 @@ function createService(db, key) {
   async function login(input) {
     const identity = text(input.identity, 'usuario o correo', 254);
     if (typeof input.password !== 'string' || input.password.length > 128) fail('Credenciales incorrectas.', 401);
-    const user = db.prepare('SELECT * FROM users WHERE username=? COLLATE NOCASE OR email=? COLLATE NOCASE').get(identity, identity);
+    const user = await db.prepare('SELECT * FROM users WHERE lower(username)=lower(?) OR lower(email)=lower(?)').get(identity, identity);
     const valid = await security.checkPassword(input.password, user?.password_hash || dummyHash);
     if (!user || !valid) fail('Usuario o contraseña incorrectos.', 401);
     return publicUser(user);
   }
-  function activeQuantity(userId) {
-    return db.prepare("SELECT coalesce(sum(quantity),0) AS total FROM reservations WHERE user_id=? AND status IN ('pendiente','confirmada') AND check_out>?").get(userId, today()).total;
+  async function activeQuantity(userId) {
+    return Number((await db.prepare("SELECT coalesce(sum(quantity),0) AS total FROM reservations WHERE user_id=? AND status IN ('pendiente','confirmada') AND check_out>?").get(userId, today())).total);
   }
-  function createReservation(user, input) {
+  async function createReservation(user, input) {
     const checkIn = date(input.checkIn), checkOut = date(input.checkOut);
     if (checkIn < today() || checkOut <= checkIn) fail('La salida debe ser posterior a la llegada; no puedes reservar fechas pasadas.');
     if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > 3) fail('Selecciona tus habitaciones.');
@@ -71,35 +71,33 @@ function createService(db, key) {
     });
     const quantity = items.reduce((n,item) => n + item.quantity, 0);
     if (quantity > 2) fail('Puedes reservar un máximo de 2 habitaciones.');
-    db.exec('BEGIN IMMEDIATE');
-    try {
-      if (activeQuantity(user.id) + quantity > 2) fail('Ya alcanzaste el máximo de 2 habitaciones entre tus reservas activas.', 409);
+    return db.transaction(async()=>{
+      if (await activeQuantity(user.id) + quantity > 2) fail('Ya alcanzaste el máximo de 2 habitaciones entre tus reservas activas.', 409);
       const id = 'RES-' + crypto.randomUUID();
-      db.prepare("INSERT INTO reservations VALUES(?,?,?,?,?,?,?,?)").run(id,user.id,checkIn,checkOut,JSON.stringify(items),quantity,'pendiente',now());
-      audit(user.id,'reserva_creada',id);
-      db.exec('COMMIT');
-      return reservation(db.prepare('SELECT * FROM reservations WHERE id=?').get(id));
-    } catch (error) { db.exec('ROLLBACK'); throw error; }
+      await db.prepare("INSERT INTO reservations(id,user_id,check_in,check_out,items,quantity,status,created_at) VALUES(?,?,?,?,?,?,?,?)").run(id,user.id,checkIn,checkOut,JSON.stringify(items),quantity,'pendiente',now());
+      await audit(user.id,'reserva_creada',id);
+      return reservation(await db.prepare('SELECT * FROM reservations WHERE id=?').get(id));
+    },user.id);
   }
   function reservation(row) {
     const { items, user_id, ...rest } = row;
     return { ...rest, items:JSON.parse(items), userId:user_id };
   }
-  function reservations(user, filters = {}) {
-    const all = db.prepare(`SELECT r.*,u.username,u.email FROM reservations r JOIN users u ON r.user_id=u.id ${user.role==='admin'?'':'WHERE r.user_id=?'} ORDER BY r.created_at DESC`).all(...(user.role==='admin'?[]:[user.id]));
+  async function reservations(user, filters = {}) {
+    const all = await db.prepare(`SELECT r.*,u.username,u.email FROM reservations r JOIN users u ON r.user_id=u.id ${user.role==='admin'?'':'WHERE r.user_id=?'} ORDER BY r.created_at DESC`).all(...(user.role==='admin'?[]:[user.id]));
     return all.map(reservation).filter(r => (!filters.status || r.status===filters.status) && (!filters.q || (r.id+' '+r.username+' '+r.email).toLowerCase().includes(filters.q.toLowerCase())));
   }
-  function updateReservation(user, id, status) {
-    const row = db.prepare('SELECT * FROM reservations WHERE id=?').get(id);
+  async function updateReservation(user, id, status) {
+    const row = await db.prepare('SELECT * FROM reservations WHERE id=?').get(id);
     if (!row || (user.role!=='admin' && row.user_id!==user.id)) fail('Reserva no encontrada.', 404);
     const allowed = { pendiente:['confirmada','cancelada'], confirmada:['cancelada','finalizada'] };
     if (user.role!=='admin' && status!=='cancelada') fail('No tienes permiso para esta acción.', 403);
     if (!allowed[row.status]?.includes(status)) fail('Este cambio de estado no está permitido.', 409);
-    db.prepare('UPDATE reservations SET status=? WHERE id=?').run(status,id);
-    audit(user.id,'reserva_'+status,id);
-    return reservation(db.prepare('SELECT * FROM reservations WHERE id=?').get(id));
+    await db.prepare('UPDATE reservations SET status=? WHERE id=?').run(status,id);
+    await audit(user.id,'reserva_'+status,id);
+    return reservation(await db.prepare('SELECT * FROM reservations WHERE id=?').get(id));
   }
-  function createComplaint(user, input) {
+  async function createComplaint(user, input) {
     const payload = {};
     for (const [field, max] of Object.entries({nombres:150,numeroDocumento:30,domicilio:250,email:254,servicioContratado:250,detalle:5000,pedido:3000})) payload[field] = text(input[field],field,max);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) fail('Indica un correo válido.');
@@ -114,12 +112,12 @@ function createService(db, key) {
     payload.montoReclamado = input.montoReclamado === undefined ? '' : String(input.montoReclamado);
     if (!['Reclamo','Queja'].includes(input.tipoReclamo) || input.declaracion!==true) fail('Selecciona el tipo y acepta la declaración.');
     const id = 'REC-' + crypto.randomUUID();
-    db.prepare('INSERT INTO complaints(id,user_id,type,payload,status,created_at) VALUES(?,?,?,?,?,?)').run(id,user.id,input.tipoReclamo,security.encrypt(payload,key),'recibido',now());
-    audit(user.id,'reclamo_creado',id);
+    await db.prepare('INSERT INTO complaints(id,user_id,type,payload,status,created_at) VALUES(?,?,?,?,?,?)').run(id,user.id,input.tipoReclamo,security.encrypt(payload,key),'recibido',now());
+    await audit(user.id,'reclamo_creado',id);
     return { id, status:'recibido', type:input.tipoReclamo };
   }
-  function complaints(user) {
-    const rows = db.prepare(`SELECT c.*,u.username FROM complaints c JOIN users u ON c.user_id=u.id ${user.role==='admin'?'':'WHERE c.user_id=?'} ORDER BY c.created_at DESC`).all(...(user.role==='admin'?[]:[user.id]));
+  async function complaints(user) {
+    const rows = await db.prepare(`SELECT c.*,u.username FROM complaints c JOIN users u ON c.user_id=u.id ${user.role==='admin'?'':'WHERE c.user_id=?'} ORDER BY c.created_at DESC`).all(...(user.role==='admin'?[]:[user.id]));
     return rows.map(row => {
       const payload = security.decrypt(row.payload,key);
       // Los documentos completos permanecen cifrados; no se devuelven en las listas.
@@ -127,14 +125,14 @@ function createService(db, key) {
       return { id:row.id, type:row.type, status:row.status, response:row.response, created_at:row.created_at, username:row.username, payload };
     });
   }
-  function updateComplaint(user, id, input) {
-    const row = db.prepare('SELECT * FROM complaints WHERE id=?').get(id);
+  async function updateComplaint(user, id, input) {
+    const row = await db.prepare('SELECT * FROM complaints WHERE id=?').get(id);
     if (!row) fail('Reclamo no encontrado.',404);
     const allowed = {recibido:['en_revision','atendido'],en_revision:['atendido']};
     if (!allowed[row.status]?.includes(input.status)) fail('Este cambio de estado no está permitido.',409);
     const response = text(input.response || '', 'respuesta',3000,input.status==='atendido'?1:0);
-    db.prepare('UPDATE complaints SET status=?,response=? WHERE id=?').run(input.status,response,id);
-    audit(user.id,'reclamo_'+input.status,id);
+    await db.prepare('UPDATE complaints SET status=?,response=? WHERE id=?').run(input.status,response,id);
+    await audit(user.id,'reclamo_'+input.status,id);
     return { id, status:input.status };
   }
   return { createUser,login,publicUser,createReservation,reservations,updateReservation,activeQuantity,createComplaint,complaints,updateComplaint };

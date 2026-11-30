@@ -1,7 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { openDatabase } = require('./database.cjs');
+const { openStore } = require('./database.cjs');
 const { createService, HttpError, fail, ROOMS, today } = require('./service.cjs');
 const { token, digest, safeEqual } = require('./security.cjs');
 
@@ -11,33 +11,33 @@ function createHotelServer(options = {}) {
   const appOrigin = options.origin || process.env.APP_ORIGIN;
   if (production && (!appOrigin || !appOrigin.startsWith('https://'))) throw new Error('APP_ORIGIN debe ser una dirección HTTPS en producción.');
   if (appOrigin && new URL(appOrigin).origin !== appOrigin) throw new Error('APP_ORIGIN debe ser un origen sin ruta ni barra final.');
-  const {db,key} = openDatabase(options.dataDir || path.resolve(root,process.env.HOTEL_DATA_DIR || '.data'),options.key || process.env.HOTEL_DATA_KEY,production);
+  const {db,key} = openStore({...options,production});
   const service = createService(db,key);
   const cookieName = production ? '__Host-hotel_sid' : 'hotel_sid';
   const pages = new Set(JSON.parse(fs.readFileSync(path.join(root,'src/manifest.json'),'utf8')).pages.map(p=>'/'+p.output));
   const redirects = { '/login.html':'/pages/login.html', '/registro.html':'/pages/registro.html', '/contacto.html':'/pages/contacto.html', '/libro-reclamaciones.html':'/pages/libro-reclamaciones.html', '/intranet.html':'/pages/admin.html', '/recuperar-contrasena.html':'/pages/contacto.html' };
   const json = (res,status,value) => { res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };
-  function session(req) {
+  async function session(req) {
     const raw = req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
     if (!raw || !/^[a-f0-9]{64}$/.test(raw)) return null;
-    return db.prepare('SELECT * FROM sessions WHERE id=? AND expires_at>?').get(digest(raw),Date.now()) || null;
+    return (await db.prepare('SELECT * FROM sessions WHERE id=? AND expires_at>?').get(digest(raw),Date.now())) || null;
   }
-  function issueSession(res,userId = null,old = null) {
+  async function issueSession(res,userId = null,old = null) {
     const raw=token(), csrf=token();
-    if(old)db.prepare('DELETE FROM sessions WHERE id=?').run(old.id);
+    if(old)await db.prepare('DELETE FROM sessions WHERE id=?').run(old.id);
     const expires = Date.now()+(userId ? 8*3600e3 : 1800e3);
-    db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(Date.now());
-    db.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(digest(raw),userId,csrf,expires);
+    await db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(Date.now());
+    await db.prepare('INSERT INTO sessions(id,user_id,csrf,expires_at) VALUES(?,?,?,?)').run(digest(raw),userId,csrf,expires);
     res.setHeader('Set-Cookie',`${cookieName}=${raw}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${userId?28800:1800}${production?'; Secure':''}`);
     return {id:digest(raw),user_id:userId,csrf,expires_at:expires};
   }
-  function rateLimit(req,category,limit=20) {
+  async function rateLimit(req,category,limit=20) {
     const bucket=digest(category+':'+req.socket.remoteAddress);
     const time=Date.now();
-    db.prepare('DELETE FROM rate_limits WHERE expires_at<=?').run(time);
-    const row=db.prepare('SELECT * FROM rate_limits WHERE bucket=?').get(bucket);
+    await db.prepare('DELETE FROM rate_limits WHERE expires_at<=?').run(time);
+    const row=await db.prepare('SELECT * FROM rate_limits WHERE bucket=?').get(bucket);
     if(row && row.attempts>=limit)fail('Demasiados intentos. Vuelve a intentarlo en 15 minutos.',429);
-    db.prepare('INSERT INTO rate_limits VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1').run(bucket,time+15*60e3);
+    await db.prepare('INSERT INTO rate_limits(bucket,attempts,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=rate_limits.attempts+1').run(bucket,time+15*60e3);
   }
   async function body(req) {
     if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))fail('Envía los datos en formato JSON.',415);
@@ -58,8 +58,8 @@ function createHotelServer(options = {}) {
       const origin=appOrigin || 'http://'+req.headers.host;
       if(appOrigin && req.headers.host!==new URL(appOrigin).host)fail('Host no permitido.',403);
       const url=new URL(req.url,origin), route=decodeURIComponent(url.pathname);
-      let current=session(req);
-      const user=current?.user_id ? service.publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(current.user_id)) : null;
+      let current=await session(req);
+      const user=current?.user_id ? service.publicUser(await db.prepare('SELECT * FROM users WHERE id=?').get(current.user_id)) : null;
       function requireRole(role) {
         if(!user)fail('Inicia sesión para continuar.',401);
         if(role && user.role!==role)fail('No tienes acceso a esta sección.',403);
@@ -70,50 +70,50 @@ function createHotelServer(options = {}) {
           if(req.headers.origin!==origin || !current || !safeEqual(current.csrf,req.headers['x-csrf-token']))fail('La sesión de seguridad venció. Recarga la página.',403);
         }
         if(req.method==='GET' && route==='/api/session'){
-          rateLimit(req,'session',300);
-          if(!current)current=issueSession(res);
+          await rateLimit(req,'session',300);
+          if(!current)current=await issueSession(res);
           return json(res,200,{user,csrfToken:current.csrf,today:today()});
         }
         if(req.method==='POST' && route==='/api/auth/register'){
-          rateLimit(req,'register',10);
+          await rateLimit(req,'register',10);
           const input=await body(req);
           // Cualquier role recibido se ignora: el registro público siempre crea usuario.
           const created=await service.createUser(input,'usuario');
-          current=issueSession(res,created.id,current);
+          current=await issueSession(res,created.id,current);
           return json(res,201,{user:created,csrfToken:current.csrf});
         }
         if(req.method==='POST' && route==='/api/auth/login'){
-          rateLimit(req,'login');
+          await rateLimit(req,'login');
           const logged=await service.login(await body(req));
-          current=issueSession(res,logged.id,current);
+          current=await issueSession(res,logged.id,current);
           return json(res,200,{user:logged,csrfToken:current.csrf});
         }
         if(req.method==='POST' && route==='/api/auth/logout'){
           requireRole();
-          current=issueSession(res,null,current);
+          current=await issueSession(res,null,current);
           return json(res,200,{user:null,csrfToken:current.csrf});
         }
         if(req.method==='GET' && route==='/api/rooms') return json(res,200,{rooms:ROOMS});
         if(route==='/api/reservations'){
           requireRole('usuario');
-          if(req.method==='GET')return json(res,200,{reservations:service.reservations(user),activeQuantity:service.activeQuantity(user.id)});
-          if(req.method==='POST'){rateLimit(req,'reservations',40);return json(res,201,{reservation:service.createReservation(user,await body(req))});}
+          if(req.method==='GET')return json(res,200,{reservations:await service.reservations(user),activeQuantity:await service.activeQuantity(user.id)});
+          if(req.method==='POST'){await rateLimit(req,'reservations',40);return json(res,201,{reservation:await service.createReservation(user,await body(req))});}
         }
         const reservationId=route.match(/^\/api\/reservations\/([^/]+)\/cancel$/);
-        if(req.method==='POST' && reservationId){requireRole('usuario');return json(res,200,{reservation:service.updateReservation(user,reservationId[1],'cancelada')});}
+        if(req.method==='POST' && reservationId){requireRole('usuario');return json(res,200,{reservation:await service.updateReservation(user,reservationId[1],'cancelada')});}
         if(route==='/api/complaints'){
           requireRole('usuario');
-          if(req.method==='GET')return json(res,200,{complaints:service.complaints(user)});
-          if(req.method==='POST'){rateLimit(req,'complaints',30);return json(res,201,{complaint:service.createComplaint(user,await body(req))});}
+          if(req.method==='GET')return json(res,200,{complaints:await service.complaints(user)});
+          if(req.method==='POST'){await rateLimit(req,'complaints',30);return json(res,201,{complaint:await service.createComplaint(user,await body(req))});}
         }
         if(route.startsWith('/api/admin/')){
           requireRole('admin');
-          if(req.method==='GET' && route==='/api/admin/reservations')return json(res,200,{reservations:service.reservations(user,{status:url.searchParams.get('status')||'',q:(url.searchParams.get('q')||'').slice(0,150)})});
-          if(req.method==='GET' && route==='/api/admin/complaints')return json(res,200,{complaints:service.complaints(user)});
+          if(req.method==='GET' && route==='/api/admin/reservations')return json(res,200,{reservations:await service.reservations(user,{status:url.searchParams.get('status')||'',q:(url.searchParams.get('q')||'').slice(0,150)})});
+          if(req.method==='GET' && route==='/api/admin/complaints')return json(res,200,{complaints:await service.complaints(user)});
           const r=route.match(/^\/api\/admin\/reservations\/([^/]+)$/);
-          if(req.method==='PATCH' && r)return json(res,200,{reservation:service.updateReservation(user,r[1],(await body(req)).status)});
+          if(req.method==='PATCH' && r)return json(res,200,{reservation:await service.updateReservation(user,r[1],(await body(req)).status)});
           const c=route.match(/^\/api\/admin\/complaints\/([^/]+)$/);
-          if(req.method==='PATCH' && c)return json(res,200,{complaint:service.updateComplaint(user,c[1],await body(req))});
+          if(req.method==='PATCH' && c)return json(res,200,{complaint:await service.updateComplaint(user,c[1],await body(req))});
         }
         fail('Recurso no encontrado.',404);
       }
@@ -140,6 +140,6 @@ function createHotelServer(options = {}) {
   });
   server.requestTimeout=15000;
   server.headersTimeout=10000;
-  return {server,db,service,close:()=>new Promise((resolve,reject)=>server.close(error=>{db.close();error?reject(error):resolve();}))};
+  return {server,db,service,close:()=>new Promise((resolve,reject)=>server.close(async error=>{try{await db.close();error?reject(error):resolve();}catch(closeError){reject(closeError);}}))};
 }
 module.exports={createHotelServer};
