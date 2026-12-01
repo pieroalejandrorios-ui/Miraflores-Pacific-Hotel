@@ -3,7 +3,8 @@
 ## Configuración del proyecto
 
 - Repositorio: `pieroalejandrorios-ui/Miraflores-Pacific-Hotel`.
-- Rama preparada: `codex/roles-reservas-2026-11-29` (PR #1).
+- Rama de producción: `main`; contiene los cambios integrados del PR #1.
+- Proyecto de Vercel: [miraflores-pacific-hotel](https://vercel.com/piero21/miraflores-pacific-hotel).
 - Root Directory: raíz del repositorio, sin subcarpeta.
 - Framework Preset: Other.
 - Node.js: 24.x.
@@ -12,7 +13,7 @@
 - Output Directory: no establecer; el script produce la Build Output API en `.vercel/output`.
 - Región de la función: `iad1`.
 
-Los ajustes de compilación están en `vercel.json`. Importa esta rama o selecciónala como Production Branch si quieres desplegar la versión del PR antes de integrarla en main. No despliegues la main antigua esperando encontrar los cambios del PR.
+Los ajustes de compilación están en `vercel.json`. El proyecto de Vercel está vinculado a este repositorio y su Production Branch es `main`. Para el primer despliegue, selecciona `main` en Vercel y crea el despliegue. Los siguientes cambios enviados a `main` se desplegarán automáticamente mediante la integración con GitHub.
 
 ## Variables privadas
 
@@ -24,7 +25,7 @@ Configura para Production y Preview:
 | `HOTEL_DATA_KEY` | La misma clave de 64 caracteres hexadecimales ya configurada localmente. |
 | `NODE_ENV` | `production` |
 
-Los valores privados ya están preparados en `.env.vercel` dentro de la copia local de trabajo. Ese archivo está excluido de Git y del despliegue: sus valores se cargan en la sección Environment Variables de Vercel, no se publican en el repositorio.
+Las variables ya están configuradas para Production y Preview en Vercel. `DATABASE_URL` y `HOTEL_DATA_KEY` son secretos; `NODE_ENV` es configuración. La copia local `.env.vercel` está excluida de Git y del despliegue. No publiques sus valores en el repositorio.
 
 La conexión del Session Pooler fue verificada con TLS y validación del certificado:
 
