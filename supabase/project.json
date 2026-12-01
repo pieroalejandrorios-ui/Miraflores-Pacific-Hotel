@@ -1,0 +1,8 @@
+{
+  "name": "MirafloresPacificHotel",
+  "project_ref": "nqifxjukfktwlknmscdr",
+  "url": "https://nqifxjukfktwlknmscdr.supabase.co",
+  "region": "us-east-2",
+  "database_schema": "hotel_private",
+  "connection_role": "miraflores_app"
+}

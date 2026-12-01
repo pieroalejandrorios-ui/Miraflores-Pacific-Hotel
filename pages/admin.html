@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Miraflores Pacific Hotel. Conoce nuestras habitaciones, servicios y ubicación en Miraflores, Lima.">
+    <meta name="theme-color" content="#254b72">
+    <title>Administración | Miraflores Pacific Hotel</title>
+    <link rel="icon" href="../assets/images/logo.jpg">
+    <link rel="stylesheet" href="../assets/css/style.css">
+  </head>
+
+  <body class="admin-body">
+    <a class="skip-link" href="#contenido">
+      Saltar al contenido
+    </a>
+    
+    <main id="contenido" class="admin-shell" data-admin>
+      <aside class="admin-sidebar"><a class="admin-brand" href="../index.html"><img src="../assets/images/logo.jpg" alt="Miraflores Pacific Hotel" width="70" height="70"><span>MIRAFLORES<br>PACIFIC HOTEL</span></a><p class="admin-role-label">ADMINISTRACIÓN</p><nav aria-label="Panel administrativo"><a href="#resumen">◈ &nbsp; Resumen</a><a href="#reservas">▤ &nbsp; Reservas</a><a href="#reclamos">◇ &nbsp; Reclamaciones</a><a href="../index.html">↗ &nbsp; Visitar la web</a></nav><div class="admin-profile"><span class="admin-avatar" aria-hidden="true">A</span><div><strong data-admin-name>Administrador</strong><small>Administrador del hotel</small></div></div><button class="admin-logout" type="button" data-logout hidden>Cerrar sesión</button></aside>
+
+<div class="admin-workspace">
+  <header class="admin-topbar"><div><p class="eyebrow">MIRAFLORES PACIFIC HOTEL</p><h1>Panel administrativo</h1><p>Un vistazo a las próximas estancias y solicitudes de tus huéspedes.</p></div><button class="button button-outline" type="button" data-refresh>↻ Actualizar</button></header>
+
+  <p class="form-message" data-admin-message role="status" aria-live="polite" hidden></p>
+  <section id="resumen" aria-label="Resumen de actividad" class="admin-stats"><article><p>Reservas pendientes</p><strong data-stat-pending>—</strong><small>Por revisar</small></article><article><p>Reservas confirmadas</p><strong data-stat-confirmed>—</strong><small>Confirmadas por el hotel</small></article><article><p>Habitaciones activas</p><strong data-stat-rooms>—</strong><small>Pendientes y confirmadas</small></article><article><p>Reclamos por atender</p><strong data-stat-complaints>—</strong><small>Seguimiento al huésped</small></article></section>
+
+  <section class="admin-panel" id="reservas"><div class="admin-panel-title"><div><p class="eyebrow">GESTIÓN DE ESTANCIAS</p><h2>Reservas de habitaciones <span class="total-pill" data-reservations-total>—</span></h2></div></div><form class="admin-filter" data-admin-filter><div><label for="search-reservations">Buscar huésped o reserva</label><input type="search" name="q" id="search-reservations" placeholder="Usuario, correo o código" maxlength="150"></div><div><label for="status-filter">Estado</label><select id="status-filter" name="status"><option value="">Todos los estados</option><option value="pendiente">Pendientes</option><option value="confirmada">Confirmadas</option><option value="cancelada">Canceladas</option><option value="finalizada">Finalizadas</option></select></div><button class="button button-small" type="submit">Buscar</button></form><div class="table-scroll" tabindex="0" role="region" aria-label="Listado de reservas"><table class="admin-table"><thead><tr><th scope="col">Huésped</th><th scope="col">Habitaciones</th><th scope="col">Llegada</th><th scope="col">Salida</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody data-admin-reservations><tr><td colspan="6" class="empty-state">Cargando las reservas…</td></tr></tbody></table></div></section>
+
+  <section class="admin-panel" id="reclamos"><div class="admin-panel-title"><div><p class="eyebrow">ATENCIÓN AL HUÉSPED</p><h2>Libro de reclamaciones</h2><p>Revisa cada solicitud, registra una respuesta y actualiza su estado.</p></div></div><div data-admin-complaints><p class="empty-state">Cargando los reclamos…</p></div></section>
+
+  <footer class="admin-footer">Miraflores Pacific Hotel · Administración de reservas y atención al huésped.</footer>
+</div>
+
+    </main>
+    
+    <script type="module" src="../assets/js/app.js"></script>
+  </body>
+</html>
+

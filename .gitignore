@@ -1,0 +1,12 @@
+.data/
+.env
+.env.*
+!.env.example
+node_modules/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+test-results/
+supabase/.temp/
+supabase/.branches/
+.vercel/
