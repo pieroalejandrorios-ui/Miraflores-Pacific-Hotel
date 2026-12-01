@@ -1,0 +1,32 @@
+/* Componente compartido: menú de usuario. */
+.hotel-icon { width:24px; height:24px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+.user-menu { position:relative; flex-shrink:0; color:#1a2b48; font:500 1rem/1.5 'Inter','Segoe UI',sans-serif; text-align:left; }
+.user-menu summary { display:flex; align-items:center; justify-content:center; gap:7px; width:58px; height:44px; border:1px solid #d5dfe9; border-radius:24px; cursor:pointer; list-style:none; background:#fff; color:#1a2b48; transition:background .2s,box-shadow .2s; }
+.user-menu summary::-webkit-details-marker { display:none; }
+.user-menu summary:hover,.user-menu[open] summary { background:#edf3f8; box-shadow:0 3px 12px #14294512; }
+.user-menu summary:focus-visible,.user-menu-panel a:focus-visible,.user-menu-panel button:focus-visible { outline:3px solid #7799d1; outline-offset:4px; }
+.user-menu-chevron { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; transition:transform .2s; }
+.user-menu[open] .user-menu-chevron { transform:rotate(180deg); }
+.user-menu-panel { position:absolute; right:0; top:calc(100% + 12px); width:280px; padding:10px; border:1px solid #dfe6ed; background:#fff; border-radius:16px; box-shadow:0 18px 50px #10244029; z-index:70; }
+.user-menu-title { margin:0; padding:9px 12px 12px; font-size:.875rem; color:#66758a; border-bottom:1px solid #edf0f4; }
+.user-menu-panel a,.user-menu-panel button { display:flex; align-items:center; gap:12px; width:100%; padding:12px; border:0; border-radius:9px; color:#243b56; text-decoration:none; background:transparent; font:inherit; font-size:.9375rem; text-align:left; cursor:pointer; white-space:normal; box-shadow:none; }
+.user-menu-panel a:hover,.user-menu-panel button:hover { color:#132e4d; background:#f0f5f9; border:0; padding:12px; }
+.user-menu-panel [hidden] { display:none; }
+.user-menu-panel button { border-top:1px solid #edf0f4; margin-top:5px; }
+.user-menu-panel .hotel-icon { width:21px; height:21px; color:#63809f; }
+.header-principal { gap:22px; }
+.header-principal .navegacion-principal { margin-left:auto; }
+.header-principal .hotel-titulo { margin-bottom:0; }
+@media(max-width:768px) {
+  .header-principal { gap:12px; padding:14px 20px; }
+  .header-principal .logo-contenedor { order:0; min-width:0; }
+  .header-principal .logo-img { height:40px; }
+  .header-principal .hotel-titulo { font-size:.9375rem; }
+  .header-principal > .user-menu { order:1; }
+  .header-principal .boton-menu { order:2; font-size:1.25rem; padding:6px 9px; }
+  .header-principal .navegacion-principal { order:3; margin-left:0; }
+  .user-menu summary { width:50px; height:42px; gap:3px; }
+  .user-menu-panel { width:min(280px,calc(100vw - 32px)); }
+  .site-header .user-menu-panel { right:-18px; }
+}
+@media(prefers-reduced-motion:reduce) { .user-menu summary,.user-menu-chevron { transition:none; } }

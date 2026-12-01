@@ -1,0 +1,46 @@
+/* Nosotros: historia, propósito y valores. */
+.about-page { color:#1a2b48; }
+.about-page .hero { min-height:380px; }
+.about-eyebrow { display:block; font-size:.875rem; letter-spacing:.15em; color:#e6c799; margin-bottom:20px; }
+.about-page .hero h1 { font-size:clamp(2rem,4.5vw,3.6rem); line-height:1.15; letter-spacing:-.04em; }
+.about-story { background:#fff; padding-block:90px; }
+.about-story-layout { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,6vw,80px); align-items:center; }
+.about-story-photo { position:relative; }
+.about-story-photo > img { display:block; width:100%; height:390px; object-fit:cover; border-radius:22px; }
+.about-story-photo > span { position:absolute; bottom:22px; left:22px; display:flex; align-items:center; gap:10px; background:#ffffffed; border:1px solid #fff; border-radius:12px; padding:13px 17px; font-weight:500; font-size:.9375rem; }
+.about-story-photo .hotel-icon { width:21px; height:21px; color:#4e7090; }
+.about-icon { display:grid; place-items:center; width:56px; height:56px; color:#466d94; border-radius:16px; background:#edf3f8; margin-bottom:24px; }
+.about-icon .hotel-icon { width:28px; height:28px; }
+.about-page .subtitulo-seccion { display:block; color:#557697; font-size:.875rem; letter-spacing:.12em; text-transform:uppercase; }
+.about-story h2,.about-section-heading h2 { font-size:clamp(1.9rem,3.3vw,2.7rem); line-height:1.2; letter-spacing:-.035em; margin:12px 0 22px; }
+.about-story-copy > p { color:#526176; margin-bottom:18px; font-size:1rem; }
+.about-purpose { background:#1a2b48; color:#fff; }
+.about-purpose .subtitulo-seccion { color:#d9bc91; }
+.about-section-heading { max-width:650px; margin-bottom:38px; }
+.about-section-heading p { color:#cdd9e7; }
+.about-purpose-grid { display:grid; grid-template-columns:1fr 1fr; gap:25px; }
+.about-purpose-grid article { padding:34px; border:1px solid #ffffff24; border-radius:18px; background:#ffffff05; }
+.about-purpose-grid article > .hotel-icon { color:#e2c49b; width:36px; height:36px; margin-bottom:24px; }
+.about-purpose-grid h3 { font-size:1.5rem; color:#fff; margin:10px 0 16px; }
+.about-purpose-grid p { color:#d2deeb; font-size:1rem; margin:0; max-width:440px; }
+.about-values { background:#f2f5f8; }
+.about-values-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:26px; }
+.about-values-grid article { padding:6px 0; }
+.about-values-grid .about-icon { background:#fff; border:1px solid #dfe7ee; }
+.about-values-grid h3 { font-size:1.125rem; margin:0 0 12px; }
+.about-values-grid p { color:#526176; font-size:1rem; margin:0; }
+@media(max-width:800px) {
+  .about-story-layout { grid-template-columns:1fr; }
+  .about-story-photo > img { height:330px; }
+  .about-values-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
+}
+@media(max-width:560px) {
+  .about-story { padding-block:58px; }
+  .about-page .hero { min-height:340px; }
+  .about-story-photo > img { height:280px; }
+  .about-story-photo > span { left:14px; bottom:14px; font-size:.875rem; }
+  .about-purpose-grid,.about-values-grid { grid-template-columns:1fr; }
+  .about-purpose-grid article { padding:26px; }
+  .about-values-grid article { border-bottom:1px solid #d7e1e9; padding-bottom:26px; }
+  .about-values-grid article:last-child { border:0; }
+}
