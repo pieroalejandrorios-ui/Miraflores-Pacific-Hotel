@@ -36,6 +36,17 @@ test('roles, sesiones, reservas, reclamos y persistencia',async t=>{
     for(const route of ['/server/database.cjs','/.data/hotel.sqlite','/.git/config','/src/manifest.json','/package.json'])assert.equal((await fetch(base+route)).status,404);
     const session=await anon.request('/api/session');assert.equal(session.status,200);assert.equal(session.data.user,null);
     assert.match(session.headers.get('set-cookie'),/HttpOnly/);assert.match(session.headers.get('set-cookie'),/SameSite=Strict/);
+    const bookingPage=await fetch(base+'/pages/reservar.html?tipo=matrimonial-200',{redirect:'manual'});
+    assert.equal(bookingPage.status,200);
+    assert.match(bookingPage.headers.get('content-type'),/text\/html/);
+    const html=await bookingPage.text();
+    assert.match(html,/data-booking-access/);
+    assert.match(html,/Iniciar sesión/);
+    assert.match(html,/data-booking-form/);
+    assert.equal((await anon.request('/api/reservations')).status,401);
+    assert.equal((await anon.request('/api/reservations','POST',booking(1))).status,401);
+    const photo=await fetch(base+'/img/habitacion-cuadruple-nueva-1.png');
+    assert.equal(photo.status,200);assert.equal(photo.headers.get('content-type'),'image/png');
   });
   await t.test('registro validado y rol público fijo',async()=>{
     await user.request('/api/session');

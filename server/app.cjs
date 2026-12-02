@@ -57,7 +57,9 @@ function createHotelServer(options = {}) {
       const origin=requestOrigin(req,origins);
       if(!origin)fail('Host no permitido.',403);
       const url=new URL(req.url,origin), route=decodeURIComponent(url.pathname);
-      const protectedPages=['/pages/admin.html','/pages/mi-cuenta.html','/pages/reservar.html'];
+      // La página de reserva solo contiene el formulario público. Sus datos y
+      // solicitudes siguen protegidos por requireRole en /api/reservations.
+      const protectedPages=['/pages/admin.html','/pages/mi-cuenta.html'];
       let current=route.startsWith('/api/')||protectedPages.includes(route)?await session(req):null;
       const user=current?.user_id ? service.publicUser(await db.prepare('SELECT * FROM users WHERE id=?').get(current.user_id)) : null;
       function requireRole(role) {
@@ -124,7 +126,7 @@ function createHotelServer(options = {}) {
         if(user.role!==(route==='/pages/admin.html'?'admin':'usuario'))fail('No tienes acceso a esta sección.',403);
       }
       const name=route==='/'?'/index.html':route;
-      const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+      const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
       const extension=path.extname(name);
       const file=path.resolve(root,'.'+name);
       if(!mime[extension] || (!pages.has(name) && !/^\/(assets|css|js|img)\//.test(name)) || !file.startsWith(root+path.sep))fail('Recurso no encontrado.',404);

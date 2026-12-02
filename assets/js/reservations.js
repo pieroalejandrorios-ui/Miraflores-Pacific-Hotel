@@ -1,7 +1,22 @@
-import{api,requireUser,el,message,badge,dateLabel,roomLabel}from'./api.js';
+import{api,session,requireUser,el,message,badge,dateLabel,roomLabel}from'./api.js';
 export async function initBooking(){
-  const state=await requireUser('usuario');if(!state)return;
   const form=document.querySelector('[data-booking-form]'),notice=document.querySelector('[data-form-message]');
+  const access=document.querySelector('[data-booking-access]');
+  const next=encodeURIComponent(location.pathname+location.search);
+  access.querySelector('[data-booking-login]').href='/pages/login.html?next='+next;
+  access.querySelector('[data-booking-register]').href='/pages/registro.html?next='+next;
+  const state=await session();
+  if(!state.user){
+    document.querySelector('[data-room-limit]').textContent='Inicia sesión o crea tu cuenta para solicitar hasta dos habitaciones.';
+    return;
+  }
+  if(state.user.role!=='usuario'){
+    access.querySelector('p').textContent='Las reservas se solicitan desde una cuenta de huésped.';
+    document.querySelector('[data-room-limit]').textContent='Estás usando una cuenta administrativa.';
+    return;
+  }
+  access.hidden=true;
+  for(const fieldset of form.querySelectorAll('fieldset'))fieldset.disabled=false;
   const arrival=form.elements.checkIn,departure=form.elements.checkOut;
   arrival.min=state.today;departure.min=state.today;
   arrival.addEventListener('change',()=>{departure.min=arrival.value;if(departure.value<=arrival.value)departure.value='';});
