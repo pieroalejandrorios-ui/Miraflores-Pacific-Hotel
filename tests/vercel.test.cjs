@@ -35,6 +35,7 @@ test('el paquete de Vercel no publica páginas privadas ni secretos como archivo
   assert.deepEqual(config.routes,[{src:'/(.*)',dest:'/hotel'}]);
   assert.equal(fs.existsSync(path.join(output,'static/pages/admin.html')),false);
   for(const name of ['.env','.env.vercel','.data','.git'])assert.equal(fs.existsSync(path.join(bundle,name)),false,name);
-  for(const name of ['pages/admin.html','pages/login.html','src/manifest.json','server/certs/supabase-ca.crt','server/vercel.cjs','node_modules/pg/package.json'])assert.equal(fs.existsSync(path.join(bundle,name)),true,name);
+  for(const name of ['pages/admin.html','assets/js/auth.js','assets/css/auth-modal.css','src/manifest.json','server/certs/supabase-ca.crt','server/vercel.cjs','node_modules/pg/package.json'])assert.equal(fs.existsSync(path.join(bundle,name)),true,name);
+  for(const name of ['pages/login.html','pages/registro.html'])assert.equal(fs.existsSync(path.join(bundle,name)),false,name);
   assert.equal(JSON.parse(fs.readFileSync(path.join(bundle,'.vc-config.json'),'utf8')).runtime,'nodejs24.x');
 });

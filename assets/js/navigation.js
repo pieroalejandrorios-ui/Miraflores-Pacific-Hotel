@@ -7,9 +7,19 @@ export async function initNavigation(){
     });
   }
   const state=await session();
+  for(const name of document.querySelectorAll('[data-user-display]')){
+    name.textContent=state.user?.username||'';
+    name.title=state.user?.username||'';
+    name.hidden=!state.user;
+    const summary=name.closest('summary');
+    summary.classList.toggle('has-user',Boolean(state.user));
+    summary.setAttribute('aria-label',state.user?'Abrir menú de '+state.user.username:'Abrir menú de usuario');
+  }
   for(const link of document.querySelectorAll('[data-account-link],.navegacion-principal a[href="login.html"],.navegacion-principal a[href="/login.html"]')){
     if(!link.closest('[data-user-menu]'))link.textContent=state.user?(state.user.role==='admin'?'Panel admin':'Mi cuenta'):'Ingresar';
-    link.href=state.user?(state.user.role==='admin'?'/pages/admin.html':'/pages/mi-cuenta.html'):'/pages/login.html';
+    link.href=state.user?(state.user.role==='admin'?'/pages/admin.html':'/pages/mi-cuenta.html'):'/index.html?acceso=login';
+    if(state.user)delete link.dataset.authOpen;
+    else link.dataset.authOpen='login';
   }
   if(state.user&&!document.querySelector('[data-user-menu]')){
     const legacy=document.querySelector('.navegacion-principal ul');

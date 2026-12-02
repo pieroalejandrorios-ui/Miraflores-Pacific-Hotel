@@ -32,7 +32,12 @@ test('roles, sesiones, reservas, reclamos y persistencia',async t=>{
   await t.test('anónimos no acceden a panel ni datos privados',async()=>{
     assert.equal((await anon.request('/api/admin/reservations')).status,401);
     const page=await fetch(base+'/pages/admin.html',{redirect:'manual'});assert.equal(page.status,302);
-    assert.match(page.headers.get('location'),/^\/pages\/login.html/);
+    assert.equal(page.headers.get('location'),'/index.html?acceso=login');
+    for(const [route,mode] of [['/login.html','login'],['/pages/login.html','login'],['/registro.html','register'],['/pages/registro.html','register']]){
+      const legacy=await fetch(base+route,{redirect:'manual'});
+      assert.equal(legacy.status,302);
+      assert.equal(legacy.headers.get('location'),'/index.html?acceso='+mode);
+    }
     for(const route of ['/server/database.cjs','/.data/hotel.sqlite','/.git/config','/src/manifest.json','/package.json'])assert.equal((await fetch(base+route)).status,404);
     const session=await anon.request('/api/session');assert.equal(session.status,200);assert.equal(session.data.user,null);
     assert.match(session.headers.get('set-cookie'),/HttpOnly/);assert.match(session.headers.get('set-cookie'),/SameSite=Strict/);
@@ -40,7 +45,8 @@ test('roles, sesiones, reservas, reclamos y persistencia',async t=>{
     assert.equal(bookingPage.status,200);
     assert.match(bookingPage.headers.get('content-type'),/text\/html/);
     const html=await bookingPage.text();
-    assert.match(html,/data-booking-access/);
+    assert.doesNotMatch(html,/data-booking-access/);
+    assert.match(html,/<dialog[^>]+id="auth-modal"/);
     assert.match(html,/Iniciar sesión/);
     assert.match(html,/data-booking-form/);
     assert.equal((await anon.request('/api/reservations')).status,401);

@@ -25,16 +25,8 @@
       "template": "templates/libro-reclamaciones.html"
     },
     {
-      "output": "pages/login.html",
-      "template": "templates/login.html"
-    },
-    {
       "output": "nosotros.html",
       "template": "templates/public-nosotros.html"
-    },
-    {
-      "output": "pages/registro.html",
-      "template": "templates/registro.html"
     },
     {
       "output": "pages/reservar.html",

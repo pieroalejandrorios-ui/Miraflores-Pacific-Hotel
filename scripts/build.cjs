@@ -31,6 +31,11 @@ function output(name, content) {
   }
 }
 
-for (const page of manifest.pages) output(page.output, expand(page.template));
+for (const page of manifest.pages) {
+  const html=expand(page.template)
+    .replace('</head>', '    <link rel="stylesheet" href="/assets/css/auth-modal.css">\n</head>')
+    .replace('</body>', expand('modules/compartidos/acceso-modal.html')+'\n</body>');
+  output(page.output,html);
+}
 output(manifest.css.output, manifest.css.modules.map(readSource).join(''));
 console.log(check ? 'HTML y CSS generados coinciden con sus módulos.' : 'HTML y CSS armados correctamente.');

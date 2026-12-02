@@ -42,7 +42,7 @@ export const dateLabel=value=>value.split('-').reverse().join('/');
 export const roomLabel=items=>items.map(item=>`${item.quantity} × ${roomNames[item.roomType]}`).join(', ');
 export async function requireUser(role){
   const state=await session();
-  if(!state.user){location.assign('/pages/login.html?next='+encodeURIComponent(location.pathname));return null;}
+  if(!state.user){location.assign('/index.html?acceso=login');return null;}
   if(state.user.role!==role){location.assign(state.user.role==='admin'?'/pages/admin.html':'/pages/mi-cuenta.html');return null;}
   return state;
 }

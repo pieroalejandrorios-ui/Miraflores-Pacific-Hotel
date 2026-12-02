@@ -54,7 +54,9 @@ En una terminal local, ejecuta:
 npm run create-admin
 ```
 
-El asistente solicita usuario, DNI, correo y contraseña; la contraseña se introduce sin mostrarla. No hay cuentas administrativas ni contraseñas predeterminadas en producción. Usa el mismo directorio de datos y la misma clave que el servidor. La cuenta administradora se identifica al iniciar sesión y accede a `/pages/admin.html`.
+El asistente solicita usuario, DNI, correo y contraseña; la contraseña se introduce sin mostrarla. No hay cuentas administrativas ni contraseñas predeterminadas en producción. Usa el mismo directorio de datos y la misma clave que el servidor. Al iniciar sesión se vuelve al inicio; las cuentas administradoras acceden a `/pages/admin.html` desde Mi cuenta.
+
+El login y el registro se muestran en una tarjeta flotante compartida, incluida por `scripts/build.cjs` desde `src/modules/compartidos/acceso-modal.html`. Las antiguas direcciones de acceso redirigen al inicio con la tarjeta abierta. Sin sesión, los enlaces a Solicitar reserva abren el login; con sesión, llevan al formulario de reserva. La cabecera muestra el nombre de usuario junto al icono de cuenta.
 
 ## Reservas y reclamos
 

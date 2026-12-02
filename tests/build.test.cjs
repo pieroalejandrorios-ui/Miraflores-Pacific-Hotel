@@ -10,6 +10,9 @@ test('el armado está sincronizado y los formularios no usan estilos ni scripts 
   for(const page of manifest.pages){
     const html=fs.readFileSync(path.join(root,page.output),'utf8');
     assert.ok(!/\sstyle\s*=|<style\b|<script\s*>|\son(?:click|submit|input|invalid)\s*=/i.test(html),page.output);
+    const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+    assert.equal(new Set(ids).size,ids.length,`${page.output}: identificadores duplicados`);
+    assert.equal(ids.filter(id=>id==='auth-modal').length,1,`${page.output}: acceso flotante compartido`);
     for(const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){
       const href=match[1];if(/^[a-z]+:/i.test(href))continue;
       const file=href.split(/[?#]/)[0];if(!file)continue;

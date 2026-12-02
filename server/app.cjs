@@ -15,7 +15,7 @@ function createHotelServer(options = {}) {
   const service = createService(db,key);
   const cookieName = production ? '__Host-hotel_sid' : 'hotel_sid';
   const pages = new Set(JSON.parse(fs.readFileSync(path.join(root,'src/manifest.json'),'utf8')).pages.map(p=>'/'+p.output));
-  const redirects = { '/login.html':'/pages/login.html', '/registro.html':'/pages/registro.html', '/contacto.html':'/pages/contacto.html', '/libro-reclamaciones.html':'/pages/libro-reclamaciones.html', '/intranet.html':'/pages/admin.html', '/recuperar-contrasena.html':'/pages/contacto.html' };
+  const redirects = { '/login.html':'/index.html?acceso=login', '/pages/login.html':'/index.html?acceso=login', '/registro.html':'/index.html?acceso=register', '/pages/registro.html':'/index.html?acceso=register', '/contacto.html':'/pages/contacto.html', '/libro-reclamaciones.html':'/pages/libro-reclamaciones.html', '/intranet.html':'/pages/admin.html', '/recuperar-contrasena.html':'/pages/contacto.html' };
   const json = (res,status,value) => { res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };
   async function session(req) {
     const raw = req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
@@ -122,7 +122,7 @@ function createHotelServer(options = {}) {
       if(!['GET','HEAD'].includes(req.method))fail('Método no permitido.',405);
       if(redirects[route]){res.writeHead(302,{Location:redirects[route]});return res.end();}
       if(protectedPages.includes(route)){
-        if(!user){res.writeHead(302,{Location:'/pages/login.html?next='+encodeURIComponent(route),'Cache-Control':'no-store'});return res.end();}
+        if(!user){res.writeHead(302,{Location:'/index.html?acceso=login','Cache-Control':'no-store'});return res.end();}
         if(user.role!==(route==='/pages/admin.html'?'admin':'usuario'))fail('No tienes acceso a esta sección.',403);
       }
       const name=route==='/'?'/index.html':route;

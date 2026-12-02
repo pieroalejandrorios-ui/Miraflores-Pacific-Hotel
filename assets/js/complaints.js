@@ -2,7 +2,7 @@ import{session,api,el,message}from'./api.js';
 export async function initComplaints(){
   const state=await session(),form=document.getElementById('formLibroReclamaciones'),notice=document.querySelector('[data-claim-message]');
   if(!state.user){
-    form.hidden=true;notice.hidden=false;notice.replaceChildren(el('p',{text:'Inicia sesión o crea una cuenta para registrar tu reclamo y consultar su respuesta.'}),el('a',{class:'button',href:'/pages/login.html?next=/pages/libro-reclamaciones.html',text:'Iniciar sesión'}),el('a',{class:'text-link',href:'/pages/registro.html',text:'Crear cuenta'}));return;
+    form.hidden=true;notice.hidden=false;notice.replaceChildren(el('p',{text:'Inicia sesión o crea una cuenta para registrar tu reclamo y consultar su respuesta.'}),el('a',{class:'button',href:'/index.html?acceso=login','data-auth-open':'login',text:'Iniciar sesión'}),el('a',{class:'text-link',href:'/index.html?acceso=register','data-auth-open':'register',text:'Crear cuenta'}));return;
   }
   if(state.user.role!=='usuario'){form.hidden=true;message(notice,'Revisa los reclamos recibidos desde el panel administrativo.');return;}
   form.elements.fecha.value=state.today;form.elements.fecha.max=state.today;

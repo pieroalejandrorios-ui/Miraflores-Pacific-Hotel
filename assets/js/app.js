@@ -1,9 +1,10 @@
 import{initNavigation}from'./navigation.js';
 import{message}from'./api.js';
+import{initAuthModal}from'./auth.js';
 async function start(){
+  initAuthModal();
   try{
     await initNavigation();
-    if(document.querySelector('[data-auth-form]'))await(await import('./auth.js')).initAuth();
     if(document.querySelector('[data-booking-form]'))await(await import('./reservations.js')).initBooking();
     if(document.querySelector('[data-account]'))await(await import('./reservations.js')).initAccount();
     if(document.getElementById('formLibroReclamaciones'))await(await import('./complaints.js')).initComplaints();
