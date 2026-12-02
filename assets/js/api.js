@@ -36,7 +36,7 @@ export function el(tag,attributes={},children=[]) {
 }
 export function message(node,text,error=false){node.hidden=!text;node.textContent=text;node.classList.toggle('is-error',error);node.setAttribute('role',error?'alert':'status');}
 export const statusLabels={pendiente:'Pendiente',confirmada:'Confirmada',cancelada:'Cancelada',finalizada:'Finalizada',recibido:'Recibido',en_revision:'En revisión',atendido:'Atendido'};
-export const roomNames={'matrimonial-170':'Matrimonial 170','matrimonial-200':'Matrimonial 200','cuadruple-280':'Cuádruple 280'};
+export const roomNames={'matrimonial-170':'Habitación simple','matrimonial-200':'Habitación matrimonial','cuadruple-280':'Habitación cuádruple'};
 export const badge=status=>el('span',{class:'status-badge status-'+status,text:statusLabels[status]||status});
 export const dateLabel=value=>value.split('-').reverse().join('/');
 export const roomLabel=items=>items.map(item=>`${item.quantity} × ${roomNames[item.roomType]}`).join(', ');

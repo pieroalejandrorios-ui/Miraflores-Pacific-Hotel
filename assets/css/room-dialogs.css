@@ -1,0 +1,52 @@
+.room-modal-open { overflow:hidden; }
+.room-catalog { align-items:stretch; }
+.room-card { width:100%; min-width:0; padding:0; color:#1a2b48; font:inherit; text-align:left; cursor:pointer; appearance:none; }
+.room-card .info { width:100%; }
+.room-card-name { font-family:'Poppins',sans-serif; font-size:1.2rem; line-height:1.4; font-weight:600; margin-bottom:12px; }
+.room-card-description { color:#596779; font-size:.95rem; margin-bottom:16px; }
+.room-card-breakfast { display:block; color:#405d80; font-size:.85rem; margin-bottom:24px; }
+.room-card-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:auto; padding-top:18px; border-top:1px solid #e2e8ee; }
+.room-card-price { font-size:1.65rem; font-weight:700; letter-spacing:-.04em; }
+.room-card-more { font-size:.85rem; font-weight:600; color:#405d80; }
+.room-card:focus-visible { outline:3px solid #5b82c2; outline-offset:5px; }
+.room-dialog { width:min(1060px,calc(100% - 40px)); max-width:none; max-height:calc(100dvh - 40px); margin:auto; padding:0; border:0; border-radius:22px; color:#1a2b48; background:#fff; overflow:auto; box-shadow:0 30px 100px #0005; }
+.room-dialog::backdrop { background:rgba(9,20,35,.74); backdrop-filter:blur(6px); }
+.room-dialog-shell { position:relative; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+.room-close { position:absolute; top:16px; right:16px; z-index:2; display:grid; place-items:center; width:44px; height:44px; background:#fff; color:#1a2b48; border:1px solid #dae2eb; border-radius:50%; font-size:1.8rem; cursor:pointer; box-shadow:0 3px 12px #0001; }
+.room-close:hover { background:#edf2f8; }
+.room-gallery { min-width:0; background:#edf0f3; padding-bottom:20px; }
+.room-slides { display:flex; width:100%; height:480px; height:clamp(320px,59dvh,540px); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; cursor:grab; overscroll-behavior-x:contain; }
+.room-slides::-webkit-scrollbar { display:none; }
+.room-slides > img { flex:0 0 100%; width:100%; height:100%; min-width:0; object-fit:contain; scroll-snap-align:start; user-select:none; }
+.room-slides.is-dragging { scroll-snap-type:none; cursor:grabbing; }
+.room-slides:focus-visible { outline:3px solid #5b82c2; outline-offset:-3px; }
+.room-gallery-controls { display:flex; align-items:center; justify-content:center; gap:25px; margin:18px 20px 8px; }
+.room-gallery-controls button { width:44px; height:44px; border:1px solid #ced8e3; border-radius:50%; background:#fff; color:#1a2b48; font-size:1.2rem; cursor:pointer; }
+.room-gallery-controls button:hover:not(:disabled) { background:#1a2b48; color:#fff; }
+.room-gallery-controls button:disabled { opacity:.35; cursor:default; }
+.room-gallery-controls [role=status] { font-size:.85rem; font-variant-numeric:tabular-nums; }
+.room-swipe-hint { text-align:center; color:#5b6b7e; font-size:.78rem; margin:0; }
+.room-dialog-info { padding:65px 38px 36px; align-self:center; }
+.room-dialog-info .subtitulo-seccion { color:#56708f; font-size:.7rem; }
+.room-dialog-info h2 { font-size:clamp(1.6rem,2.5vw,2.2rem); line-height:1.2; letter-spacing:-.04em; margin:12px 0 20px; }
+.room-dialog-info > p { color:#596779; }
+.room-dialog-info h3 { font-size:.95rem; margin:26px 0 12px; }
+.room-inclusions { padding-left:20px; color:#405d80; font-size:.9rem; }
+.room-inclusions li { padding:4px 0; }
+.room-modal-price { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #e1e8ef; margin-top:26px; padding-block:22px; }
+.room-modal-price span { font-size:.85rem; color:#596779; }
+.room-modal-price strong { font-size:2rem; white-space:nowrap; letter-spacing:-.04em; }
+.room-book { display:block; text-align:center; }
+.room-dialog-info .room-availability { font-size:.75rem; text-align:center; margin:14px 0 0; }
+@media(max-width:740px) {
+  .room-dialog { width:calc(100% - 24px); max-height:calc(100dvh - 24px); border-radius:18px; }
+  .room-dialog-shell { grid-template-columns:1fr; }
+  .room-close { position:sticky; top:12px; margin:12px 12px -56px auto; grid-column:1; grid-row:1; }
+  .room-gallery { grid-column:1; grid-row:1; }
+  .room-slides { height:clamp(250px,44dvh,400px); }
+  .room-dialog-info { padding:28px 24px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .room-card { animation:none; transition:none; }
+  .room-card:hover { transform:none; }
+}

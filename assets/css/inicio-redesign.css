@@ -1,0 +1,49 @@
+/* Portada, servicios y reservas de la página de inicio. */
+.hero.public-index-1 {
+  min-height:clamp(760px,94svh,1120px);
+  background:linear-gradient(90deg,rgba(12,26,44,.76),rgba(12,26,44,.36) 56%,rgba(12,26,44,.08)),url('/img/hotel-exterior.jpeg') center 67% / cover no-repeat;
+}
+.public-index-1 .hero-interior { padding-block:110px; }
+.public-index-1 h1 { max-width:720px; font-size:clamp(2.6rem,4.6vw,4.5rem); letter-spacing:-.045em; text-shadow:0 2px 24px #0003; }
+.public-index-1 p { max-width:560px; color:#fff; }
+.home-services { background:#fff; }
+.home-services ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; padding-block:28px; }
+.home-services li { align-items:center; justify-content:center; gap:4px; padding:22px 12px; background:#f5f7fa; border:1px solid #e3e9f0; border-radius:16px; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease; }
+.home-services li:hover { transform:translateY(-5px); background:#fff; border-color:#8da9cb; box-shadow:0 12px 28px #1a2b4812; }
+.home-services .dato-emoji { display:grid; place-items:center; width:42px; height:42px; margin-bottom:7px; color:#47698f; font-family:'Segoe UI Emoji',sans-serif; font-size:1.6rem; line-height:1; filter:grayscale(1); }
+.home-services strong { font-size:clamp(.95rem,1.4vw,1.15rem); }
+.home-reservas { background:#f9fafc; scroll-margin-top:110px; }
+.home-reservas .subtitulo-seccion { color:#526e90; }
+.home-reservas h2 { color:#1a2b48; font-size:clamp(2.2rem,3.5vw,3rem); letter-spacing:-.04em; margin-bottom:12px; }
+.home-reservas .catalogo-grid { margin-bottom:0; align-items:stretch; }
+.home-reservas .tarjeta-habitacion { border-radius:18px; animation:none; }
+.home-reservas .room-photo { display:block; overflow:hidden; }
+.home-reservas .room-photo img { height:250px; transition:transform .4s ease; }
+.home-reservas .tarjeta-habitacion:hover img { transform:scale(1.035); }
+.home-reservas .info { padding:26px; }
+.home-reservas .info .subtitulo-seccion { font-size:.68rem; letter-spacing:.1em; margin-bottom:10px; }
+.home-reservas h3 { font-size:1.15rem; line-height:1.45; }
+.home-reservas .info p { margin-bottom:26px; }
+.room-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-top:auto; }
+.room-actions .btn-ver-mas { margin-top:0; }
+.room-details { color:#405d80; font-size:.875rem; font-weight:600; text-underline-offset:4px; }
+@media(max-width:900px) {
+  .home-services ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .home-reservas .catalogo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .hero.public-index-1 { min-height:850px; min-height:max(740px,95svh); background-position:58% 65%; background-image:linear-gradient(0deg,rgba(12,26,44,.83),rgba(12,26,44,.38) 60%,rgba(12,26,44,.1)),url('/img/hotel-exterior.jpeg'); align-items:flex-end; }
+  .public-index-1 .hero-interior { padding-block:64px; }
+  .public-index-1 h1 { font-size:clamp(2rem,8.2vw,2.8rem); }
+  .public-index-1 p { font-size:1rem; }
+  .home-services ul { padding:20px 16px; gap:12px; }
+  .home-services li { padding:18px 8px; }
+  .home-services strong { font-size:.9rem; }
+  .home-services li > span:last-child { font-size:.8rem; }
+  .home-reservas .catalogo-grid { grid-template-columns:1fr; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .home-services li,.home-reservas .tarjeta-habitacion,.home-reservas .room-photo img { transition:none; }
+  .home-services li:hover,.home-reservas .tarjeta-habitacion:hover,.home-reservas .tarjeta-habitacion:hover img { transform:none; }
+  .public-index-1 .hero-interior { animation:none; }
+}

@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="assets/css/public-integration.css">
     <link rel="stylesheet" href="/assets/css/menu-usuario.css">
     <link rel="stylesheet" href="/assets/css/beneficios.css">
+    <link rel="stylesheet" href="/assets/css/inicio-redesign.css">
+    <link rel="stylesheet" href="/assets/css/room-dialogs.css">
 </head>
 <body>
 
@@ -43,41 +45,67 @@
     </header>
 
     <main class="pagina-completa">
-    <section class="hero hero-grande public-index-1">
+  <section class="hero hero-grande public-index-1">
   <div class="hero-interior">
     <h1>Bienvenidos a Miraflores Pacific Hotel</h1>
     <p>Disfruta de una experiencia única de descanso, confort y excelente servicio en el corazón turístico y comercial de Miraflores.</p>
     <div class="hero-botones">
-      <a href="habitaciones.html" class="btn-hero">Ver habitaciones</a>
+      <a href="#reservas" class="btn-hero">Ver habitaciones y reservar</a>
       <a href="contacto.html" class="btn-hero btn-hero-borde">Contáctanos</a>
     </div>
   </div>
 </section>
 
-
-        <section class="franja-datos" aria-label="Datos del hotel">
+  <section class="franja-datos home-services" aria-label="Servicios y ubicación del hotel">
   <ul>
-  <li>
-  <strong>24 h</strong>
-  <span>Recepción</span>
-</li>
-<li>
-<strong>Wi-Fi</strong>
-<span>Alta velocidad</span>
-</li>
-<li>
-<strong>Privado</strong>
-<span>Estacionamiento</span>
-</li>
-<li>
-<strong>Miraflores</strong>
-<span>Av. Grau 191, Lima</span>
-</li>
-</ul>
+    <li><span class="dato-emoji" aria-hidden="true">🕒</span><strong>24 horas</strong><span>Recepción</span></li>
+    <li><span class="dato-emoji" aria-hidden="true">📶</span><strong>Wi-Fi</strong><span>Alta velocidad</span></li>
+    <li><span class="dato-emoji" aria-hidden="true">🅿</span><strong>Estacionamiento</strong><span>Privado</span></li>
+    <li><span class="dato-emoji" aria-hidden="true">📍</span><strong>Miraflores</strong><span>Av. Grau 191, Lima</span></li>
+  </ul>
 </section>
 
+  <section class="banda home-reservas" id="reservas" aria-labelledby="reservas-titulo">
+  <div class="banda-interior">
+    <div class="encabezado-banda">
+      <span class="subtitulo-seccion">Elige tu próxima estancia</span>
+      <h2 id="reservas-titulo">Reservas</h2>
+      <p>Conoce nuestras habitaciones, descubre sus fotos y elige tu próxima estancia.</p>
+    </div>
+    <div class="catalogo-grid room-catalog">
+<button type="button" class="tarjeta-habitacion room-card" data-room-open="simple" aria-haspopup="dialog" aria-controls="room-simple">
+  <img src="/img/habitacion-simple-nueva-1.jpeg" alt="Dormitorio de la habitación simple" loading="lazy" width="640" height="440">
+  <span class="info">
+    <span class="room-card-name">Habitación simple</span>
+    <span class="room-card-description">Cómoda y práctica para tu estancia en Miraflores.</span>
+    <span class="room-card-breakfast">Desayuno americano incluido</span>
+    <span class="room-card-footer"><span class="room-card-price">S/ 170</span><span class="room-card-more">Ver habitación <span aria-hidden="true">↗</span></span></span>
+  </span>
+</button>
+<button type="button" class="tarjeta-habitacion room-card" data-room-open="matrimonial" aria-haspopup="dialog" aria-controls="room-matrimonial">
+  <img src="/img/habitacion-matrimonial-nueva-1.jpeg" alt="Dormitorio de la habitación matrimonial" loading="lazy" width="640" height="440">
+  <span class="info">
+    <span class="room-card-name">Habitación matrimonial</span>
+    <span class="room-card-description">Confort para 2 personas, ideal para descansar y compartir tu viaje.</span>
+    <span class="room-card-breakfast">Desayuno americano para 2 incluido</span>
+    <span class="room-card-footer"><span class="room-card-price">S/ 200</span><span class="room-card-more">Ver habitación <span aria-hidden="true">↗</span></span></span>
+  </span>
+</button>
+<button type="button" class="tarjeta-habitacion room-card" data-room-open="cuadruple" aria-haspopup="dialog" aria-controls="room-cuadruple">
+  <img src="/img/habitacion-cuadruple-nueva-1.png" alt="Camas de la habitación cuádruple" loading="lazy" width="640" height="440">
+  <span class="info">
+    <span class="room-card-name">Habitación cuádruple</span>
+    <span class="room-card-description">Un espacio para compartir en familia o con amigos, con capacidad para 5 personas.</span>
+    <span class="room-card-breakfast">Desayuno americano para 5 incluido</span>
+    <span class="room-card-footer"><span class="room-card-price">S/ 280</span><span class="room-card-more">Ver habitación <span aria-hidden="true">↗</span></span></span>
+  </span>
+</button>
+</div>
 
-        <section class="banda home-about">
+  </div>
+</section>
+
+  <section class="banda home-about">
   <div class="banda-interior home-about-layout">
     <div class="home-about-intro">
       <span class="subtitulo-seccion">Sobre nosotros</span>
@@ -120,38 +148,7 @@
 </div>
 </section>
 
-
-        <section class="banda banda-oscura">
-  <div class="banda-interior">
-    <div class="encabezado-banda">
-      <h2 class="titulo-seccion">Nuestras habitaciones</h2>
-      <p>Haz clic en una habitación para ver todos sus detalles e imágenes.</p>
-    </div>
-    <div class="carrusel-contenedor">
-      <button class="btn-carrusel prev" id="btnPrev" type="button" aria-label="Anterior">&#10094;</button>
-      <div class="carrusel-track-container" id="carruselTrack">
-        <div class="carrusel-track">
-          <a href="habitacion-matrimonial-200.html" class="carrusel-item">
-          <img src="img/habitacion-matrimonial-200-1.jpeg" alt="Habitación Matrimonial 200">
-          <p>Habitación Matrimonial 200</p>
-        </a>
-        <a href="habitacion-cuadruple-280.html" class="carrusel-item">
-        <img src="img/habitacion-cuadruple-280-1.jpeg" alt="Habitación Cuádruple 280">
-        <p>Habitación Cuádruple 280</p>
-      </a>
-      <a href="habitacion-matrimonial-170.html" class="carrusel-item">
-      <img src="img/habitacion-matrimonial-170-1.jpeg" alt="Habitación Matrimonial 170">
-      <p>Habitación Matrimonial 170</p>
-    </a>
-  </div>
-</div>
-<button class="btn-carrusel next" id="btnNext" type="button" aria-label="Siguiente">&#10095;</button>
-</div>
-</div>
-</section>
-
-
-        <section class="banda benefits-section" aria-labelledby="benefits-title">
+  <section class="banda benefits-section" aria-labelledby="benefits-title">
   <div class="banda-interior">
     <div class="benefits-heading">
       <div>
@@ -220,8 +217,7 @@
 </div>
 </section>
 
-
-        <section class="banda banda-franja-imagen public-index-2">
+  <section class="banda banda-franja-imagen public-index-2">
   <div class="banda-interior">
     <span class="subtitulo-seccion">Síguenos en redes</span>
     <h2 class="titulo-seccion">Nuestros canales</h2>
@@ -232,7 +228,8 @@
 </div>
 </section>
 
-    </main>
+</main>
+
 
     <footer class="pie-pagina">
         <div class="info-footer">
@@ -243,5 +240,77 @@
     <script src="js/menuResponsivo.js"></script>
     <script src="js/carrusel.js"></script>
     <script type="module" src="assets/js/app.js"></script>
+    <dialog class="room-dialog" id="room-simple" aria-labelledby="room-title-simple" aria-describedby="room-description-simple">
+  <div class="room-dialog-shell">
+    <button class="room-close" type="button" data-room-close aria-label="Cerrar detalles de habitación simple" autofocus>×</button>
+    <div class="room-gallery" role="region" aria-label="Fotos de habitación simple">
+      <div class="room-slides" tabindex="0" aria-label="Galería: desliza o usa las flechas del teclado">
+        <img src="/img/habitacion-simple-nueva-1.jpeg" alt="Dormitorio de la habitación simple" width="1200" height="1000" loading="lazy" draggable="false" aria-label="1 de 3: Dormitorio de la habitación simple">
+        <img src="/img/habitacion-simple-nueva-2.jpeg" alt="Baño de la habitación simple" width="1200" height="1000" loading="lazy" draggable="false" aria-label="2 de 3: Baño de la habitación simple">
+        <img src="/img/habitacion-simple-nueva-3.jpeg" alt="Lavamanos y amenities de la habitación simple" width="1200" height="1000" loading="lazy" draggable="false" aria-label="3 de 3: Lavamanos y amenities de la habitación simple">
+      </div>
+      <div class="room-gallery-controls"><button type="button" data-room-prev aria-label="Imagen anterior">←</button><span data-room-counter role="status" aria-live="polite">1 / 3</span><button type="button" data-room-next aria-label="Imagen siguiente">→</button></div>
+      <p class="room-swipe-hint">Desliza para ver más imágenes</p>
+    </div>
+    <div class="room-dialog-info">
+      <span class="subtitulo-seccion">Tu estancia en Miraflores</span>
+      <h2 id="room-title-simple">Habitación simple</h2>
+      <p id="room-description-simple">Cómoda y práctica para tu estancia en Miraflores.</p>
+      <h3>Incluido en el precio</h3>
+      <ul class="room-inclusions"><li>Desayuno americano incluido</li></ul>
+      <div class="room-modal-price"><span>Precio de la habitación</span><strong>S/ 170</strong></div>
+      <a class="btn-ver-mas room-book" href="/pages/reservar.html?tipo=matrimonial-170">Solicitar reserva <span aria-hidden="true">↗</span></a>
+      <p class="room-availability">Reserva sujeta a confirmación de disponibilidad.</p>
+    </div>
+  </div>
+</dialog>
+<dialog class="room-dialog" id="room-matrimonial" aria-labelledby="room-title-matrimonial" aria-describedby="room-description-matrimonial">
+  <div class="room-dialog-shell">
+    <button class="room-close" type="button" data-room-close aria-label="Cerrar detalles de habitación matrimonial" autofocus>×</button>
+    <div class="room-gallery" role="region" aria-label="Fotos de habitación matrimonial">
+      <div class="room-slides" tabindex="0" aria-label="Galería: desliza o usa las flechas del teclado">
+        <img src="/img/habitacion-matrimonial-nueva-1.jpeg" alt="Dormitorio de la habitación matrimonial" width="1200" height="1000" loading="lazy" draggable="false" aria-label="1 de 2: Dormitorio de la habitación matrimonial">
+        <img src="/img/habitacion-matrimonial-nueva-2.jpeg" alt="Baño de la habitación matrimonial" width="1200" height="1000" loading="lazy" draggable="false" aria-label="2 de 2: Baño de la habitación matrimonial">
+      </div>
+      <div class="room-gallery-controls"><button type="button" data-room-prev aria-label="Imagen anterior">←</button><span data-room-counter role="status" aria-live="polite">1 / 2</span><button type="button" data-room-next aria-label="Imagen siguiente">→</button></div>
+      <p class="room-swipe-hint">Desliza para ver más imágenes</p>
+    </div>
+    <div class="room-dialog-info">
+      <span class="subtitulo-seccion">Tu estancia en Miraflores</span>
+      <h2 id="room-title-matrimonial">Habitación matrimonial</h2>
+      <p id="room-description-matrimonial">Confort para 2 personas, ideal para descansar y compartir tu viaje.</p>
+      <h3>Incluido en el precio</h3>
+      <ul class="room-inclusions"><li>Desayuno americano para 2 incluido</li><li>Para 2 personas</li></ul>
+      <div class="room-modal-price"><span>Precio de la habitación</span><strong>S/ 200</strong></div>
+      <a class="btn-ver-mas room-book" href="/pages/reservar.html?tipo=matrimonial-200">Solicitar reserva <span aria-hidden="true">↗</span></a>
+      <p class="room-availability">Reserva sujeta a confirmación de disponibilidad.</p>
+    </div>
+  </div>
+</dialog>
+<dialog class="room-dialog" id="room-cuadruple" aria-labelledby="room-title-cuadruple" aria-describedby="room-description-cuadruple">
+  <div class="room-dialog-shell">
+    <button class="room-close" type="button" data-room-close aria-label="Cerrar detalles de habitación cuádruple" autofocus>×</button>
+    <div class="room-gallery" role="region" aria-label="Fotos de habitación cuádruple">
+      <div class="room-slides" tabindex="0" aria-label="Galería: desliza o usa las flechas del teclado">
+        <img src="/img/habitacion-cuadruple-nueva-1.png" alt="Camas de la habitación cuádruple" width="1200" height="1000" loading="lazy" draggable="false" aria-label="1 de 2: Camas de la habitación cuádruple">
+        <img src="/img/habitacion-cuadruple-nueva-2.jpeg" alt="Comedor y kitchenette de la habitación cuádruple" width="1200" height="1000" loading="lazy" draggable="false" aria-label="2 de 2: Comedor y kitchenette de la habitación cuádruple">
+      </div>
+      <div class="room-gallery-controls"><button type="button" data-room-prev aria-label="Imagen anterior">←</button><span data-room-counter role="status" aria-live="polite">1 / 2</span><button type="button" data-room-next aria-label="Imagen siguiente">→</button></div>
+      <p class="room-swipe-hint">Desliza para ver más imágenes</p>
+    </div>
+    <div class="room-dialog-info">
+      <span class="subtitulo-seccion">Tu estancia en Miraflores</span>
+      <h2 id="room-title-cuadruple">Habitación cuádruple</h2>
+      <p id="room-description-cuadruple">Un espacio para compartir en familia o con amigos, con capacidad para 5 personas.</p>
+      <h3>Incluido en el precio</h3>
+      <ul class="room-inclusions"><li>Desayuno americano para 5 incluido</li><li>Para 5 personas</li></ul>
+      <div class="room-modal-price"><span>Precio de la habitación</span><strong>S/ 280</strong></div>
+      <a class="btn-ver-mas room-book" href="/pages/reservar.html?tipo=cuadruple-280">Solicitar reserva <span aria-hidden="true">↗</span></a>
+      <p class="room-availability">Reserva sujeta a confirmación de disponibilidad.</p>
+    </div>
+  </div>
+</dialog>
+
+    <script src="/assets/js/room-dialogs.js" defer></script>
 </body>
 </html>
